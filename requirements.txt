@@ -1,0 +1,38 @@
+pytest==8.2.2
+requests==2.32.3
+faker==25.2.0
+
+import requests
+from faker import Faker
+
+# Inicializa o Faker para gerar dados aleatórios em cada execução
+# Isso evita conflitos de e-mails duplicados na ServeRest
+fake = Faker()
+
+def test_cadastrar_usuario_com_dados_validos_retorna_201():
+    """
+    Cenário: Cadastro de novo usuário
+    Objetivo: Validar se a API aceita um usuário válido e retorna código 201.
+    Responsável: Rebeca - Equipe QA
+    """
+    
+    # ARRANGE: Preparação do cenário
+    # Definimos a URL base da ServeRest e criamos os dados dinamicamente
+    base_url = "https://serverest.dev"
+    payload = {
+        "nome": fake.name(),
+        "email": fake.email(),
+        "password": "senha_segura_123",
+        "administrador": "true"
+    }
+    
+    # ACT: Execução da requisição HTTP POST
+    # Enviamos os dados para o endpoint /usuarios
+    response = requests.post(f"{base_url}/usuarios", json=payload)
+    response_data = response.json()
+    
+    # ASSERT: Validações de negócio
+    # Verificamos status code, mensagem de sucesso e presença do ID no retorno
+    assert response.status_code == 201, f"Erro no cadastro! Status: {response.status_code}"
+    assert response_data["message"] == "Cadastro realizado com sucesso"
+    assert "_id" in response_data, "ID do usuário não foi gerado pela API"
